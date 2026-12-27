@@ -127,6 +127,18 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;opacity:0;
 .about-content .about-essay p{font-size:clamp(17px,1.8vw,20px);line-height:1.55}
 .about-essay strong{font-weight:600;color:#f0e9d8}
 
+/* Touch controls fade after inactivity; a tap anywhere in the artwork reveals them. */
+@media (hover:none), (pointer:coarse){
+ .page #sound,.page #about,.page #pause{opacity:0;pointer-events:none;transition:opacity .55s ease}
+ .page.touch-controls-visible #sound,.page.touch-controls-visible #about,.page.touch-controls-visible #pause{opacity:.85;pointer-events:auto}
+ .page #sound:focus-visible,.page #about:focus-visible,.page #pause:focus-visible{opacity:1;pointer-events:auto}
+}
+@media(prefers-reduced-motion:reduce){.page #sound,.page #about,.page #pause{transition:none}}
+/* The epigraphs alone retain a serif voice in the artist's note. */
+.about-content{font-family:"Avenir Next",Avenir,system-ui,sans-serif;font-weight:400}
+.about-content h2{font-weight:300}
+.about-epigraphs blockquote{font-family:"Baskerville","GFS Baskerville","Goudy Old Style",Georgia,serif;font-weight:400}
+.about-content .about-essay p{font-size:clamp(15px,1.55vw,18px);line-height:1.6}
 </style></head><body><main class="page"><div class="stage"><img alt="Luminous field preview" src="preview.png"><canvas role="img" aria-label="Generative field with moving particles, elastic curves, memory and forgetting"></canvas></div><div class="caption" id="caption" data-kind="title" data-tone="gold"><span class="title-line">In Face of Mystery</span><span class="subtitle">an experiment in audiovisual speculative art</span><span class="credit-role">animation and music by</span><span class="author">Nicola Lettieri</span></div><button id="pause" aria-pressed="false" type="button">Pause</button><button id="sound" hidden type="button" aria-pressed="false">Listen</button><span id="soundhint" role="status"></span><audio id="music" aria-label="In Face of Mystery - musical composition" controls loop preload="metadata" playsinline src="music.m4a"></audio><button id="about" type="button" aria-haspopup="dialog" aria-controls="about-panel" aria-expanded="false">About the work</button></main>
 <div id="about-panel" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
 <button id="about-close" type="button" aria-label="Close note">&times;</button>
@@ -141,7 +153,7 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;opacity:0;
 <p>Among these are Stuart Kauffman's reflections on the creativity of nature and the limits of reason, and Alfonso Montuori's explorations of complexity, creativity and knowledge.</p>
 <p>Faced with a world that generates possibilities we cannot even anticipate, we need to draw on all our resources: reason, imagination, intuition, emotion and metaphor.</p>
 <p>Through the interplay of music, words and generative visuals, this experiment in audiovisual speculative art seeks to metaphorize concepts, to create mental images that may spark new intuitions and thoughts.</p>
-<p>It evokes the human condition: surrounded by the unknown, striving to illuminate fragments of a reality of which we are ourselves a part.</p>
+<p>The moving agents evoke the human condition: surrounded by the unknown, they illuminate fragments of their world as they explore it, leaving traces that reshape the terrain and influence future explorations. Like us, they are part of the reality they seek to understand and transform it in the very act of exploring.</p>
 <p>Underlying it is the conviction that aesthetic experience can also be a form of inquiry: a way of exploring ourselves and, through ourselves, the world.</p>
 </div>
 </div></div><script>
@@ -508,10 +520,15 @@ a.addEventListener('play',()=>{b.removeAttribute('aria-label');sync();});a.addEv
 const b=document.getElementById('about'),p=document.getElementById('about-panel'),c=document.getElementById('about-close'),page=document.querySelector('.page'),pause=document.getElementById('pause');
 let timer=0,closeTimer=0,open=false;
 const fine=matchMedia('(hover: hover) and (pointer: fine)');
-function reveal(){if(!fine.matches)return;b.classList.add('revealed');pause.classList.add('revealed');clearTimeout(timer);timer=setTimeout(()=>{b.classList.remove('revealed');pause.classList.remove('revealed');},2600);}
+const touch=matchMedia('(hover: none), (pointer: coarse)');
+let touchTimer=0;
+function revealTouch(){if(!touch.matches||open)return;page.classList.add('touch-controls-visible');clearTimeout(touchTimer);touchTimer=setTimeout(()=>page.classList.remove('touch-controls-visible'),4500);}
+function reveal(){if(touch.matches){revealTouch();return;}if(!fine.matches)return;b.classList.add('revealed');pause.classList.add('revealed');clearTimeout(timer);timer=setTimeout(()=>{b.classList.remove('revealed');pause.classList.remove('revealed');},2600);}
 if(fine.matches){document.addEventListener('pointermove',reveal,{passive:true});reveal();}
-function show(){if(open)return;clearTimeout(closeTimer);open=true;p.hidden=false;p.scrollTop=0;p.querySelector(".about-content").scrollTop=0;void p.offsetWidth;p.classList.add('open');b.setAttribute('aria-expanded','true');page.inert=true;c.focus();}
-function hide(){if(!open)return;open=false;p.classList.remove('open');page.inert=false;b.setAttribute('aria-expanded','false');b.focus();reveal();closeTimer=setTimeout(()=>{if(!open)p.hidden=true;},matchMedia('(prefers-reduced-motion: reduce)').matches?0:620);}
+if(touch.matches){page.addEventListener('pointerdown',revealTouch,{passive:true});revealTouch();}
+
+function show(){if(open)return;clearTimeout(closeTimer);clearTimeout(touchTimer);page.classList.remove('touch-controls-visible');open=true;p.hidden=false;p.scrollTop=0;p.querySelector(".about-content").scrollTop=0;void p.offsetWidth;p.classList.add('open');b.setAttribute('aria-expanded','true');page.inert=true;c.focus();}
+function hide(){if(!open)return;open=false;p.classList.remove('open');page.inert=false;b.setAttribute('aria-expanded','false');if(!touch.matches)b.focus();else c.blur();reveal();closeTimer=setTimeout(()=>{if(!open)p.hidden=true;},matchMedia('(prefers-reduced-motion: reduce)').matches?0:620);}
 b.addEventListener('click',show);c.addEventListener('click',hide);p.addEventListener('click',e=>{if(e.target===p)hide();});
 document.addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'){e.preventDefault();hide();}else if(e.key==='Tab'){e.preventDefault();const note=p.querySelector('.about-content');(document.activeElement===c?note:c).focus();}});
 })();
