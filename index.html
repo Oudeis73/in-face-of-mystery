@@ -139,10 +139,20 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;opacity:0;
 .about-content h2{font-weight:300}
 .about-epigraphs blockquote{font-family:"Baskerville","GFS Baskerville","Goudy Old Style",Georgia,serif;font-weight:400}
 .about-content .about-essay p{font-size:clamp(15px,1.55vw,18px);line-height:1.6}
-</style></head><body><main class="page"><div class="stage"><img alt="Luminous field preview" src="preview.png"><canvas role="img" aria-label="Generative field with moving particles, elastic curves, memory and forgetting"></canvas></div><div class="caption" id="caption" data-kind="title" data-tone="gold"><span class="title-line">In Face of Mystery</span><span class="subtitle">an experiment in audiovisual speculative art</span><span class="credit-role">animation and music by</span><span class="author">Nicola Lettieri</span></div><button id="pause" aria-pressed="false" type="button">Pause</button><button id="sound" hidden type="button" aria-pressed="false">Listen</button><span id="soundhint" role="status"></span><audio id="music" aria-label="In Face of Mystery - musical composition" controls loop preload="metadata" playsinline src="music.m4a"></audio><button id="about" type="button" aria-haspopup="dialog" aria-controls="about-panel" aria-expanded="false">About the work</button></main>
+/* Portrait phone: a slightly larger field and a lower shared composition. */
+@media (max-width:600px) and (orientation:portrait) and (pointer:coarse){
+ .page{--field-center:44%;--caption-top:67%}
+ .stage img{transform:translate(calc(-50% + -0.736%),-50%) scale(1.12678)}
+}
+/* Final credit spacing and signature size: all viewports. */
+.caption .credit-role{margin-top:calc(17px + 4pt)}
+.caption .author{font-size:calc(clamp(16.333px,calc(1.35vw + 1.333px),22.333px) + 1pt)}
+@media(max-width:600px){.caption .credit-role{margin-top:calc(14px + 4pt)}.caption .author{font-size:calc(clamp(14px,4vw,19.333px) + 1pt)}}
+@media(max-height:500px) and (min-width:601px){.caption .credit-role{margin-top:9px}.caption .author{font-size:calc(16.333px + 1pt)}}
+</style></head><body><main class="page"><div class="stage"><img alt="Luminous field preview" src="preview.png"><canvas role="img" aria-label="Generative field with moving particles, elastic curves, memory and forgetting"></canvas></div><div class="caption" id="caption" data-kind="title" data-tone="gold"><span class="title-line">In Face of Mystery</span><span class="subtitle">an experiment in audiovisual speculative art</span><span class="credit-role">animation and music by</span><span class="author">Nicola Lettieri</span></div><button id="pause" aria-pressed="false" type="button">Pause</button><button id="sound" hidden type="button" aria-pressed="false">Listen</button><span id="soundhint" role="status"></span><audio id="music" aria-label="In Face of Mystery - musical composition" controls loop preload="metadata" playsinline src="music.m4a"></audio><button id="about" type="button" aria-haspopup="dialog" aria-controls="about-panel" aria-expanded="false">About</button></main>
 <div id="about-panel" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
 <button id="about-close" type="button" aria-label="Close note">&times;</button>
-<div class="about-content" tabindex="0" role="region" aria-label="Artist’s note"><p class="about-label">About the work</p><h2 id="about-title">In Face of Mystery</h2>
+<div class="about-content" tabindex="0" role="region" aria-label="Artist’s note"><p class="about-label">About</p><h2 id="about-title">In Face of Mystery</h2>
 <div class="about-epigraphs">
 <blockquote>“In every direction, we are surrounded by the unknown.”<cite>Enrico Fermi, 1947</cite></blockquote>
 <blockquote>“Then reason is an insufficient guide alone for living our lives! [...] Need reason, emotion, intuition, sensation, metaphor, all we have.”<cite>Stuart Kauffman, <i>The End of a Physics Worldview</i>, 2011</cite></blockquote>
@@ -351,7 +361,8 @@ function drawPlan(t){deform(t);drawKnots();pg.setTransform(1,0,0,1,0,0);pg.clear
   pg.strokeStyle=major?'rgba(198,180,146,.86)':'rgba(172,162,145,.48)';pg.lineWidth=major?.91:.52;pg.stroke();
  }
 }
-let vw,vh,scale,paused=false;function resize(){const rect=canvas.parentElement.getBoundingClientRect();vw=Math.max(1,rect.width||canvas.clientWidth||300);vh=Math.max(1,rect.height||canvas.clientHeight||280);const d=Math.min(window.devicePixelRatio||1,R>BASE_R?3:2.5,Math.sqrt((R>BASE_R?2800000:2200000)/(vw*vh)));canvas.width=Math.round(vw*d);canvas.height=Math.round(vh*d);ctx.setTransform(canvas.width/vw,0,0,canvas.height/vh,0,0);ctx.imageSmoothingEnabled=true;scale=1.05*Math.min(vw*.95/PW,vh*.85/PH,1.12)+8/PW;}
+const portraitPhoneQuery=matchMedia("(max-width:600px) and (orientation:portrait) and (pointer:coarse)");
+let vw,vh,scale,portraitPhone=false,paused=false;function resize(){const rect=canvas.parentElement.getBoundingClientRect();vw=Math.max(1,rect.width||canvas.clientWidth||300);vh=Math.max(1,rect.height||canvas.clientHeight||280);const d=Math.min(window.devicePixelRatio||1,R>BASE_R?3:2.5,Math.sqrt((R>BASE_R?2800000:2200000)/(vw*vh)));canvas.width=Math.round(vw*d);canvas.height=Math.round(vh*d);ctx.setTransform(canvas.width/vw,0,0,canvas.height/vh,0,0);ctx.imageSmoothingEnabled=true;portraitPhone=portraitPhoneQuery.matches;scale=(1.05*Math.min(vw*.95/PW,vh*.85/PH,1.12)+8/PW)*(portraitPhone?1.06:1);}
 addEventListener('resize',resize);if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas.parentElement);resize();
 const sprites=new Map();
 function glow(g,x,y,r,alpha,colour='232,224,198'){
@@ -387,7 +398,7 @@ function render(time,blend){ctx.fillStyle='#000';ctx.fillRect(0,0,vw,vh);ctx.sav
  glow(ctx,CX,CY,220,.028,'150,148,133');glow(ctx,lx,ly,155,.047*breath,'220,192,139');glow(ctx,lx2,ly2,136,.022,'150,185,188');
  for(const {p,x,y,pulse} of lights)glow(ctx,x,y,p.focus?44:35,.041*pulse,p.temper>.45?'239,215,166':'188,219,224');
  lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.clearRect(0,0,lit.width,lit.height);world(lg);
- lg.fillStyle='rgba(255,255,255,.025)';lg.fillRect(-PAD,-PAD,PW+2*PAD,PH+2*PAD);
+ lg.fillStyle=portraitPhone?'rgba(255,255,255,.030)':'rgba(255,255,255,.025)';lg.fillRect(-PAD,-PAD,PW+2*PAD,PH+2*PAD);
  lg.globalAlpha=.48;lg.drawImage(memory,-PAD,-PAD,PW+2*PAD,PH+2*PAD);lg.globalAlpha=1;
  // A trace of shared history lights the existing contours, never a separate icon or dot.
  lg.imageSmoothingEnabled=true;lg.drawImage(knotLight,-STEP/2,-STEP/2,PW+STEP,PH+STEP);
