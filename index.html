@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Nicola Lettieri"><title>In Face of Mystery</title><style>
+:root{color-scheme:dark;--background:#000;--ink:#f4f1eb;--gold:#b39b60}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#000}
+body{font-family:"Avenir Next",Avenir,system-ui,sans-serif;color:var(--ink)}
+.page{position:relative;display:grid;place-items:center;min-height:100vh;min-height:100svh;width:100%;overflow:hidden;isolation:isolate}
+.stage{position:relative;width:min(94vw,800px);height:min(68vh,620px);height:min(68svh,620px);min-height:0;align-self:center;justify-self:center}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;opacity:0;transition:opacity .55s ease}
+.stage img{position:absolute;left:50%;top:50%;width:95%;height:85%;max-width:627px;object-fit:contain;transform:translate(-50%,-50%);transition:opacity .55s ease}
+.stage.live canvas{opacity:1}.stage.live img{opacity:0}
+.caption{position:absolute;z-index:2;left:50%;top:calc(50% + min(35vw, 28vh, 224px));top:calc(50% + min(35vw, 28svh, 224px));transform:translateX(-50%);width:min(90%,920px);text-align:center;pointer-events:none;min-height:1.3em;display:grid;align-content:start;justify-items:center;font-family:"Baskerville","GFS Baskerville","Goudy Old Style","EB Garamond","Iowan Old Style",Georgia,serif;font-weight:300;font-size:clamp(20px,2.1vw,30px);line-height:1.28;letter-spacing:-.018em;font-kerning:normal;font-synthesis:none;-webkit-text-stroke:.62px #000;color:#e5e0d5;text-wrap:balance;opacity:.87}
+.caption[data-tone="gold"]{color:#c3b28b}.caption[data-kind="title"]{font-size:clamp(24px,2.7vw,37px);letter-spacing:-.038em;-webkit-text-stroke:.70px #000}
+#pause{visibility:hidden;position:absolute;z-index:3;right:clamp(18px,3.8vw,60px);bottom:clamp(12px,3vh,30px);display:flex;align-items:center;gap:8px;color:#a89c83;border:0;background:none;padding:12px 0;font:400 10px "Avenir Next",Avenir,system-ui,sans-serif;cursor:pointer;letter-spacing:.18em;text-transform:uppercase;opacity:.45}#pause::before{content:"";width:18px;height:1px;background:currentColor}#pause:hover,#pause:focus-visible{opacity:1}#pause:focus-visible{outline:1px solid var(--gold);outline-offset:4px}.ready #pause{visibility:visible}
+@media(max-width:600px){.stage{width:98vw;height:57vh;height:57svh}.caption{top:calc(50% + min(35vw, 24vh, 190px));top:calc(50% + min(35vw, 24svh, 190px));font-size:clamp(18px,5.1vw,25px);width:90%;-webkit-text-stroke:.41px #000}.caption[data-kind="title"]{font-size:clamp(24px,6.3vw,30px);-webkit-text-stroke:.48px #000}#pause{bottom:12px}}
+@media(max-height:500px) and (min-width:601px){.stage{height:80vh;height:80svh}.caption{top:calc(50% + min(35vw, 31vh, 224px));top:calc(50% + min(35vw, 31svh, 224px));font-size:clamp(17px,2.1vw,25px)}.caption[data-kind="title"]{font-size:clamp(20px,2.7vw,30px)}}
+
+#sound{position:absolute;z-index:4;left:clamp(18px,3.8vw,60px);bottom:clamp(12px,3vh,30px);display:flex;align-items:center;gap:8px;color:#b9a77f;border:0;background:none;padding:14px 0;font:400 10px "Avenir Next",Avenir,system-ui,sans-serif;cursor:pointer;letter-spacing:.18em;text-transform:uppercase;opacity:.85;min-height:44px}#sound::before{content:"";width:18px;height:1px;background:currentColor}#sound:hover,#sound:focus-visible{opacity:1}#sound:focus-visible{outline:1px solid var(--gold);outline-offset:4px}#sound[hidden]{display:none}#soundhint{position:absolute;bottom:70px;left:clamp(18px,3.8vw,60px);max-width:80%;color:#aaa;font:12px system-ui}#music{position:absolute;bottom:15px;left:15px;width:min(220px,55vw);height:34px;z-index:5;opacity:.6}
+@media(max-width:600px){#sound{bottom:12px}} 
+
+/* Composition refinement: both visual elements share a vertical anchor. */
+.page{--caption-gap:min(35vw,28vh,224px);--caption-gap:min(35vw,28svh,224px);--caption-top:54%}
+.stage{position:absolute;left:50%;top:calc(var(--caption-top) - var(--caption-gap));transform:translate(-50%,-50%)}
+.caption{top:var(--caption-top);font-size:clamp(21px,2.22vw,32px);letter-spacing:-.006em;-webkit-text-stroke:.48px #000}
+.caption[data-kind="title"]{font-size:clamp(25px,2.83vw,39px);letter-spacing:-.022em;-webkit-text-stroke:.54px #000}
+@media(max-width:600px){
+ .page{--caption-gap:min(35vw,24vh,190px);--caption-gap:min(35vw,24svh,190px)}
+ .caption{font-size:clamp(19px,5.35vw,27px);-webkit-text-stroke:.31px #000}
+ .caption[data-kind="title"]{font-size:clamp(25px,6.6vw,32px);-webkit-text-stroke:.37px #000}
+}
+@media(max-height:500px) and (min-width:601px){
+ .page{--caption-gap:min(35vw,25vh,224px);--caption-gap:min(35vw,25svh,224px)}
+ .stage{height:65vh;height:65svh}
+ .caption{font-size:clamp(18px,2.22vw,27px)}
+ .caption[data-kind="title"]{font-size:clamp(21px,2.83vw,32px)}
+}
+/* Final placement and contrast adjustment. */
+.page{--caption-top:calc(54% + 20px)}
+.stage img{transform:translate(-50%,-50%) scale(1.05)}
+.caption{color:#faf8f3;-webkit-text-stroke:.24px #000}
+@media(max-width:600px){.caption{-webkit-text-stroke:.15px #000}}
+
+/* Optical alignment and opening title. */
+.page{--caption-top:calc(54% + 40px)}
+.stage img{transform:translate(calc(-50% + -0.736%),-50%) scale(1.05)}
+.caption{color:#faf8f3}
+.caption[data-kind="title"]{font-size:clamp(32px,3.35vw,48px);letter-spacing:-.014em;-webkit-text-stroke:.37px #000;line-height:1.04}
+.caption .title-line{display:block;color:#cbb57a}
+.caption .subtitle{display:block;margin-top:2px;font-family:"Avenir Next",Avenir,system-ui,sans-serif;font-size:clamp(14px,calc(1.05vw + 4px),19px);font-weight:300;line-height:1.3;letter-spacing:.025em;color:#d4cfc5;-webkit-text-stroke:0;text-transform:none}
+@media(max-width:600px){.page{--caption-top:calc(54% + 40px)}.caption[data-kind="title"]{font-size:clamp(28px,7.8vw,40px);-webkit-text-stroke:.22px #000}.caption .subtitle{font-size:clamp(14px,calc(3vw + 4px),17px);margin-top:2px}}
+@media(max-height:500px) and (min-width:601px){.page{--caption-top:calc(54% + 30px)}.caption[data-kind="title"]{font-size:clamp(25px,2.9vw,38px)}.caption .subtitle{margin-top:1px;font-size:15px}}
+
+/* Composition based on the supplied full-screen reference. */
+.page{--field-center:43%;--caption-top:69.5%}
+.stage{top:var(--field-center);left:50%;transform:translate(-50%,-50%)}
+.caption{top:var(--caption-top);left:50%;transform:translateX(-50%);width:min(90%,920px)}
+.caption .subtitle{margin-top:0;line-height:1.15;letter-spacing:.025em}
+@media(max-width:600px){.page{--field-center:41%;--caption-top:64%}.caption{width:91%}.caption .subtitle{margin-top:0}}
+@media(max-height:500px) and (min-width:601px){.page{--field-center:40%;--caption-top:72%}.caption .subtitle{margin-top:0}}
+
+/* Final optical correction: translate only the field, not the text. */
+.stage{left:calc(50% - 5px)}
+.caption{font-size:clamp(25px,calc(2.22vw + 4px),36px)}
+.caption[data-kind="title"]{font-size:clamp(36px,calc(3.35vw + 4px),52px)}
+@media(max-width:600px){
+ .caption{font-size:clamp(23px,calc(5.35vw + 4px),31px)}
+ .caption[data-kind="title"]{font-size:clamp(32px,calc(7.8vw + 4px),44px)}
+}
+@media(max-height:500px) and (min-width:601px){
+ .caption{font-size:clamp(22px,calc(2.22vw + 4px),31px)}
+ .caption[data-kind="title"]{font-size:clamp(29px,calc(2.9vw + 4px),42px)}
+}
+/* Opening credit: visible only during the first title appearance. */
+.caption .author{display:block;margin-top:12px;font-family:inherit;font-weight:300;font-size:clamp(16.333px,calc(1.35vw + 1.333px),22.333px);line-height:1.15;letter-spacing:.015em;color:#e5e0d5;-webkit-text-stroke:.18px #000}
+@media(max-width:600px){.caption .author{margin-top:9px;font-size:clamp(16.333px,calc(4vw + 1.333px),19.333px)}}
+@media(max-height:500px) and (min-width:601px){.caption .author{margin-top:4px;font-size:16.333px}}
+
+/* Final typography: lift the title group, but lower the opening credit. */
+.caption[data-kind="title"]{top:calc(var(--caption-top) - 1pt)}
+.caption .author{margin-top:calc(12px + 4pt)}
+@media(max-width:600px){.caption .author{margin-top:calc(9px + 4pt)}}
+@media(max-height:500px) and (min-width:601px){.caption .author{margin-top:calc(4px + 4pt)}}
+/* A quiet audio control: revealed by pointer movement, hover or keyboard focus. */
+#sound{transition:opacity .55s ease}
+@media(hover:hover) and (pointer:fine){
+ #sound.sound-running{opacity:0}
+ #sound.sound-running.revealed,#sound.sound-running:hover,#sound.sound-running:focus{opacity:.85}
+}
+@media(hover:none),(pointer:coarse){#sound.sound-running{opacity:.45}#sound.sound-running:focus{opacity:1}}
+/* A tiny symmetric optical enlargement; credit still appears only once. */
+.stage img{transform:translate(calc(-50% + -0.736%),-50%) scale(1.063)}
+.caption .author{max-width:100%;text-wrap:balance}
+@media(max-width:600px){.caption .author{font-size:clamp(14px,4vw,19.333px)}}
+
+/* Opening credit: a small sans-serif annotation above the serif signature. */
+.caption .credit-role{display:block;margin-top:calc(12px + 4pt);font-family:"Avenir Next",Avenir,system-ui,sans-serif;font-size:clamp(9px,.8vw,11px);font-weight:400;line-height:1.2;letter-spacing:.045em;color:#bdb7aa;-webkit-text-stroke:0}
+.caption .author{margin-top:3px;font-size:clamp(16.333px,calc(1.35vw + 1.333px),22.333px)}
+@media(max-width:600px){.caption .credit-role{margin-top:calc(9px + 4pt);font-size:10px}.caption .author{margin-top:3px;font-size:clamp(14px,4vw,19.333px)}}
+@media(max-height:500px) and (min-width:601px){.caption .credit-role{margin-top:4px;font-size:9px}.caption .author{margin-top:2px;font-size:16.333px}.caption[data-kind="title"]{top:min(calc(var(--caption-top) - 1pt),calc(100% - 115px))}}
+/* Quiet secondary entry point, mirroring the audio control. */
+#about{position:absolute;z-index:4;right:clamp(18px,3.8vw,60px);bottom:clamp(12px,3vh,30px);display:flex;align-items:center;gap:8px;min-height:44px;padding:14px 0;border:0;background:none;color:#b9a77f;cursor:pointer;font:400 10px "Avenir Next",Avenir,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.65;transition:opacity .55s ease}
+#about::before{content:"";width:18px;height:1px;background:currentColor}#about:hover,#about:focus-visible{opacity:1}#about:focus-visible,#about-close:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+#pause{right:auto;left:50%;transform:translateX(-50%)}
+@media(hover:hover) and (pointer:fine){#about,#pause{opacity:0}#about.revealed,#about:hover,#about:focus,#pause.revealed,#pause:hover,#pause:focus{opacity:.85}}
+@media(hover:none),(pointer:coarse){#about{opacity:.45}#pause{opacity:.4}}
+@media(max-width:600px){#about{bottom:12px}}
+/* An optional, translucent veil. No change to the running field or music. */
+#about-panel[hidden]{display:none}
+#about-panel{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:auto;padding:clamp(30px,7vw,100px) 7vw;background:radial-gradient(ellipse at 50% 40%,rgba(38,35,30,.82),rgba(8,8,7,.94) 80%);opacity:0;transition:opacity .6s ease;overscroll-behavior:contain}
+@supports ((backdrop-filter:blur(5px)) or (-webkit-backdrop-filter:blur(5px))){#about-panel{background:radial-gradient(ellipse at 50% 40%,rgba(32,29,25,.73),rgba(5,5,5,.88) 80%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}}
+#about-panel.open{opacity:1}
+.about-content{width:min(100%,560px);margin:auto;text-align:center;color:#e5e0d5;font-family:"Baskerville","GFS Baskerville","Goudy Old Style",Georgia,serif;font-weight:300}
+.about-label{font:400 10px "Avenir Next",Avenir,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#b9a77f;margin:0 0 18px}
+.about-content h2{font:inherit;font-size:clamp(30px,4vw,42px);line-height:1.08;letter-spacing:-.02em;color:#cbb57a;margin:0 0 25px}
+.about-content p:not(.about-label){font-size:clamp(17px,2vw,21px);line-height:1.55;margin:0 0 16px;text-wrap:pretty}
+#about-close{position:absolute;right:clamp(18px,3.8vw,60px);top:clamp(18px,3.8vw,60px);min-width:44px;min-height:44px;border:0;background:none;color:#cbb57a;font:300 28px "Avenir Next",Avenir,system-ui,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#about-panel,#about,#pause{transition:none}}
+
+</style></head><body><main class="page"><div class="stage"><img alt="Luminous field preview" src="preview.png"><canvas role="img" aria-label="Generative field with moving particles, elastic curves, memory and forgetting"></canvas></div><div class="caption" id="caption" data-kind="title" data-tone="gold"><span class="title-line">In Face of Mystery</span><span class="subtitle">an experiment in audiovisual speculative art</span><span class="credit-role">animation and music by</span><span class="author">Nicola Lettieri</span></div><button id="pause" aria-pressed="false" type="button">Pause</button><button id="sound" hidden type="button" aria-pressed="false">Listen</button><span id="soundhint" role="status"></span><audio id="music" aria-label="In Face of Mystery - musical composition" controls loop preload="metadata" playsinline src="music.m4a"></audio><button id="about" type="button" aria-haspopup="dialog" aria-controls="about-panel" aria-expanded="false">About the work</button></main>
+<div id="about-panel" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
+<button id="about-close" type="button" aria-label="Close note">&times;</button>
+<div class="about-content"><p class="about-label">About the work</p><h2 id="about-title">In Face of Mystery</h2>
+<p>An experiment in audiovisual speculative art.</p>
+<p>An aesthetic experience built around the interplay of music, words and generative visuals.</p>
+</div></div><script>
+(()=>{'use strict';
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const PW=560,PH=420,CX=280,CY=210,PAD=35,TAU=Math.PI*2;
+const BASE_R=(window.devicePixelRatio||1)>=1.5?1.5:1.25;const compactPhone=matchMedia("(max-width: 600px) and (pointer: coarse)").matches;let R=BASE_R===1.5&&!compactPhone?2:BASE_R;
+const rnd=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function buffer(){let c=document.createElement('canvas');c.width=(PW+2*PAD)*R;c.height=(PH+2*PAD)*R;return c;}
+let plan=buffer(),oldPlan=buffer(),pg=plan.getContext('2d');let blended=buffer(),bg=blended.getContext('2d'),lit=buffer(),lg=lit.getContext('2d');
+const memory=document.createElement('canvas');memory.width=(PW+2*PAD)/2;memory.height=(PH+2*PAD)/2;const mem=memory.getContext('2d');
+function world(g){g.setTransform(R,0,0,R,PAD*R,PAD*R);g.lineJoin='round';g.lineCap='round';}
+// There is no pre-existing floor plan. These scalar fields begin at zero.
+// Local visits deposit memory; its gradient, in turn, influences future paths.
+const STEP=5,NX=PW/STEP+1,NY=PH/STEP+1,NN=NX*NY;
+let field=new Float32Array(NN),nextField=new Float32Array(NN);
+// Directional memory is nematic: crossing the same track backwards is not a new axis.
+const orientX=new Float32Array(NN),orientY=new Float32Array(NN),junction=new Float32Array(NN);
+// Recency and openness are independent of accumulated memory. Old routes
+// can lose their influence without an abrupt reset or a prescribed eraser.
+const recency=new Float32Array(NN),openness=new Float32Array(NN);
+const relief=new Float32Array(NN),dxField=new Float32Array(NN),dyField=new Float32Array(NN),clearance=new Float32Array(NN);
+const elasticX=new Float32Array(NN),elasticY=new Float32Array(NN),elasticClear=new Float32Array(NN);
+let lastDeform=0;
+function sample(x,y,values=field){let u=Math.max(0,Math.min(NX-1.001,x/STEP)),v=Math.max(0,Math.min(NY-1.001,y/STEP)),i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*NX+i;return (values[k]*(1-a)+values[k+1]*a)*(1-b)+(values[k+NX]*(1-a)+values[k+NX+1]*a)*b;}
+const seeds=[[236,155],[282,132],[328,163],[351,218],[302,259],[251,249],[205,205],[279,198],[187,131],[376,143],[401,241],[331,302],[202,300],[155,234],[280,82]];
+const speeds=[8.5,13,7,11,9,14,6.5,10,12,8,10,13.5,7.5,9.5,12];
+const tails=[10.3,4.6,12.6,6.1,9.8,5.3,10.8,4.9,8.8,11.9,6.4,5.8,13,7.4,6.7];
+const particles=seeds.map(([x,y],i)=>({x,y,heading:rnd(-Math.PI,Math.PI),speed:speeds[i],tail:tails[i],phase:rnd(0,TAU),temper:rnd(0,1),rhythm:rnd(.11,.29),history:[],carry:0,turnIn:rnd(.7,3),omega:rnd(-.3,.3),targetOmega:rnd(-.3,.3),style:i%3,novelty:i%5===0?-.24:rnd(.24,.74),focus:i<8, affinity:i%4===0?.34:i%4===1?.19:.06,track:i%5===0?-.18:i%3===0?.30:.095}));
+// Encounters leave a slow, faint resonance in the shared landscape.
+const echoes=[];const pairs=new Map();let lastEcho=-10;
+function encounter(t){
+ for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){
+  const a=particles[i],b=particles[j],key=i*particles.length+j,d=Math.hypot(a.x-b.x,a.y-b.y);
+  const close=pairs.get(key)||false;
+  if(d<15&&!close){pairs.set(key,true);if(t-lastEcho>3.6&&echoes.length<3){echoes.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,born:t,strength:rnd(.75,1)});lastEcho=t;}}
+  else if(d>24&&close)pairs.set(key,false);
+ }
+ while(echoes.length&&t-echoes[0].born>9)echoes.shift();
+}
+function radius(x,y){return Math.hypot((x-CX)/237,(y-CY)/179);}
+function advance(p,dt,t){
+ p.turnIn-=dt;
+ if(p.turnIn<=0){let arc=[.27,.53,.85][p.style];p.targetOmega=Math.random()<.30?rnd(-.035,.035):rnd(-arc,arc);p.turnIn=rnd(1.7,5.2);}
+ p.omega+=(p.targetOmega-p.omega)*(1-Math.exp(-dt*.95));
+ // The heading is continuous, not quantized: every direction is available.
+ const h=p.heading,look=17,side=12,fx=p.x+look*Math.cos(h),fy=p.y+look*Math.sin(h),sx=-Math.sin(h)*side,sy=Math.cos(h)*side;
+ let feedback=p.novelty*(sample(fx-sx,fy-sy)-sample(fx+sx,fy+sy))*1.65;
+ // A weak reciprocal coupling: some explorers briefly align with a nearby contour.
+ const gx=sample(p.x+7,p.y)-sample(p.x-7,p.y),gy=sample(p.x,p.y+7)-sample(p.x,p.y-7);
+ const grad=Math.hypot(gx,gy);
+ if(grad>1e-5){let tangent=Math.atan2(gy,gx)+Math.PI/2;
+  if(Math.cos(tangent-h)<0)tangent+=Math.PI;
+  feedback+=p.affinity*Math.tanh(grad*12)*Math.sin(wrap(tangent-h));
+ }
+ // Some explorers read the orientation of earlier passages; others prefer transverse paths.
+ const ox=sample(fx,fy,orientX),oy=sample(fx,fy,orientY),strength=Math.hypot(ox,oy);
+ if(strength>1e-5){const axis=.5*Math.atan2(oy,ox);feedback+=p.track*Math.tanh(strength*4)*Math.sin(2*(axis-h));}
+ // Forgotten ground offers a weak invitation, not a compulsory destination.
+ // Explorers retain different dispositions; the response fades as they revisit it.
+ const reopen=sample(fx+sx,fy+sy,openness)-sample(fx-sx,fy-sy,openness);
+ feedback+=Math.max(0,p.novelty)*.72*reopen;
+ let r=radius(p.x,p.y),home=Math.atan2(CY-p.y,CX-p.x),delta=wrap(home-h);
+ let edge=Math.max(0,r-.55),bias=(.05+edge*edge*7.2)*Math.sin(delta);
+ if(p.focus)bias+=.065*Math.sin(wrap(home+.65-h));
+ p.heading=wrap(h+(p.omega+feedback+bias)*dt);
+ let distance=p.speed*(.86+.15*Math.sin(t*p.rhythm+p.phase)+.035*Math.sin(t*.73+p.phase*2))*dt;
+ while(distance>1e-6){let step=Math.min(distance,.6,1.9-p.carry),x=p.x+step*Math.cos(p.heading),y=p.y+step*Math.sin(p.heading);
+  // Invisible safety boundary, only at the far edge of the vignette.
+  if(radius(x,y)>1.04){p.heading=home;p.omega*=.2;p.targetOmega*=.3;continue;}
+  p.x=x;p.y=y;distance-=step;p.carry+=step;
+  if(p.carry>=1.9-1e-6){p.history.push({x,y,age:0});p.carry=0;}
+ }
+ for(const a of p.history)a.age+=dt;while(p.history.length&&p.history[0].age>p.tail)p.history.shift();
+}
+function deposit(dt){
+ // Saturating local traces, with very slow fading and modest diffusion.
+ // Multiple passes build hills and ridges in the same shared terrain.
+ const freshDecay=Math.exp(-dt/11),openRate=1-Math.exp(-dt/8);
+ for(let k=0;k<NN;k++){
+  recency[k]*=freshDecay;
+  // Only previously explored, now quiet areas become available again.
+  const stale=Math.max(0,Math.min(1,(.32-recency[k])/.28));
+  const soft=stale*stale*(3-2*stale);
+  const target=soft*Math.min(1,field[k]*8);
+  openness[k]+=(target-openness[k])*openRate;
+  // Orientation and crossings relax sooner than the underlying terrain.
+  // This breaks old preferences without deleting every historical trace.
+  const orientDecay=Math.exp(-dt*(1/82+openness[k]/15));
+  const knotDecay=Math.exp(-dt*(1/37+openness[k]/26));
+  orientX[k]*=orientDecay;orientY[k]*=orientDecay;junction[k]*=knotDecay;
+ }
+ for(const p of particles){
+  const u=p.x/STEP,v=p.y/STEP,i=Math.round(u),j=Math.round(v),ax=Math.cos(2*p.heading),ay=Math.sin(2*p.heading);
+  for(let y=Math.max(1,j-7);y<=Math.min(NY-2,j+7);y++)for(let x=Math.max(1,i-7);x<=Math.min(NX-2,i+7);x++){
+   const rr=(x-u)**2+(y-v)**2,k=y*NX+x,w=Math.exp(-rr/17.5);
+   const oldX=orientX[k],oldY=orientY[k],norm=Math.hypot(oldX,oldY);
+   if(norm>.075){const cross=Math.max(0,(1-(ax*oldX+ay*oldY)/norm)*.5);
+    junction[k]+=(1-junction[k])*.20*dt*w*Math.min(1,norm*2.7)*cross**1.5;}
+   const m=1-Math.exp(-dt*.16*w);
+   orientX[k]+=(ax-orientX[k])*m;orientY[k]+=(ay-orientY[k])*m;
+   field[k]+=(1-field[k])*.115*dt*w;
+   recency[k]+=(1-recency[k])*(1-Math.exp(-dt*1.6*w));
+   // A visit closes the forgetting window gradually; it can rebuild the terrain.
+   openness[k]*=Math.exp(-dt*.75*w);
+  }
+ }
+ const mix=.27*dt;
+ for(let y=1;y<NY-1;y++)for(let x=1;x<NX-1;x++){
+  const k=y*NX+x,v=field[k],ox=orientX[k],oy=orientY[k];
+  // Weak anisotropic diffusion stretches the memory along its recorded direction.
+  const horizontal=field[k-1]+field[k+1]-2*v,vertical=field[k-NX]+field[k+NX]-2*v;
+  const mixed=(field[k+NX+1]+field[k-NX-1]-field[k+NX-1]-field[k-NX+1])*.5;
+  // Faster but continuous local erosion in long-unvisited places.
+  // A quiet cell loses detail over tens of seconds, not in discrete events.
+  const decay=Math.exp(-dt*(1/112+openness[k]/35));
+  nextField[k]=Math.max(0,(v+mix*(horizontal+vertical+.45*(ox*(horizontal-vertical)+oy*mixed)))*decay);
+ }
+ [field,nextField]=[nextField,field];
+}
+// A reversible local deformation of the terrain, ahead of each explorer.
+// This transient field coexists with the slowly changing shared memory.
+function deform(t){
+ dxField.fill(0);dyField.fill(0);clearance.fill(0);
+ const elapsed=lastDeform?Math.max(.001,Math.min(.15,t-lastDeform)):.25;lastDeform=t;
+ // A moving body opens a space in front of itself, and entrains the contours behind it.
+ // The deformation follows the actual trajectory, rather than a prescribed orbit.
+ for(const p of particles){
+  const vx=Math.cos(p.heading),vy=Math.sin(p.heading);
+  const ax=p.x+vx*8,ay=p.y+vy*8;
+  const reach=49,sigma=20,i=Math.round(ax/STEP),j=Math.round(ay/STEP),n=Math.ceil(reach/STEP);
+  for(let y=Math.max(1,j-n);y<=Math.min(NY-2,j+n);y++)for(let x=Math.max(1,i-n);x<=Math.min(NX-2,i+n);x++){
+   const dx=x*STEP-ax,dy=y*STEP-ay,r2=dx*dx+dy*dy,k=y*NX+x;
+   if(r2>=reach*reach)continue;
+   const w=Math.exp(-r2/(2*sigma*sigma))*(1-r2/(reach*reach))**2;
+   const ahead=(dx*vx+dy*vy),side=-dx*vy+dy*vx;
+   // Sideways parting and soft opening ahead, with no impenetrable walls.
+   const f=.85+.37*Math.tanh(ahead/15);
+   dxField[k]+=(dx*f-vy*side*.48)*w*1.35;
+   dyField[k]+=(dy*f+vx*side*.48)*w*1.35;
+   clearance[k]+=Math.exp(-r2/(2*11*11))*.39;
+  }
+  // Three overlapping, decaying wake samples pull contour material along the path.
+  // Their positions are obtained from the real particle history.
+  for(let q=0;q<3;q++){
+   const age=.85+q*1.1;
+   let h=p.history[p.history.length-1-Math.round(age*p.speed/1.9)];
+   if(!h)continue;
+   const hx=h.x,hy=h.y,tx=p.x-hx,ty=p.y-hy,dist=Math.hypot(tx,ty);
+   if(dist<1)continue;
+   const ux=tx/dist,uy=ty/dist,rad=34+q*4,ix=Math.round(hx/STEP),iy=Math.round(hy/STEP),m=Math.ceil(rad/STEP);
+   for(let y=Math.max(1,iy-m);y<=Math.min(NY-2,iy+m);y++)for(let x=Math.max(1,ix-m);x<=Math.min(NX-2,ix+m);x++){
+    const dx=x*STEP-hx,dy=y*STEP-hy,r2=dx*dx+dy*dy,k=y*NX+x;if(r2>=rad*rad)continue;
+    const w=Math.exp(-r2/510)*(1-r2/(rad*rad))**2*(1-q*.21);
+    const side=-dx*uy+dy*ux;
+    // Longitudinal drag and lateral contraction create delicate folds in the wake.
+    dxField[k]+=(ux*9.5+uy*side*.48)*w;
+    dyField[k]+=(uy*9.5-ux*side*.48)*w;
+   }
+  }
+ }
+ const approach=1-Math.exp(-elapsed/0.22),release=1-Math.exp(-elapsed/0.95);
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
+  const k=j*NX+i;
+  const rate=Math.hypot(dxField[k],dyField[k])>Math.hypot(elasticX[k],elasticY[k])?approach:release;
+  elasticX[k]+=(dxField[k]-elasticX[k])*rate;elasticY[k]+=(dyField[k]-elasticY[k])*rate;
+  elasticClear[k]+=(clearance[k]-elasticClear[k])*(clearance[k]>elasticClear[k]?approach:release);
+  const dx=elasticX[k],dy=elasticY[k],r=Math.hypot(dx,dy),m=r>0?24*Math.tanh(r/24)/r:1;
+  let ripple=0;
+  for(const e of echoes){const age=t-e.born;if(age<0||age>9)continue;const r=Math.hypot(i*STEP-e.x,j*STEP-e.y),wave=r-(9+age*10),envelope=Math.sin(Math.PI*age/9)**2;
+   if(Math.abs(wave)<29)ripple+=e.strength*.044*envelope*Math.exp(-wave*wave/200)*Math.sin(wave*.14);
+  }
+  const x=i*STEP-dx*m,y=j*STEP-dy*m;
+  // Crossings strengthen the local relief softly, and fade on their own time scale.
+  relief[k]=Math.max(0,(sample(x,y)+.095*sample(x,y,junction))*Math.exp(-elasticClear[k])+ripple*sample(i*STEP,j*STEP));
+ }
+}
+// Marching squares: contour lines are computed from the agents' shared field.
+// No shapes, rooms or paths are prescribed. Contours are not physical walls.
+function contour(g,level){g.beginPath();for(let j=0;j<NY-1;j++)for(let i=0;i<NX-1;i++){let k=j*NX+i,a=relief[k],b=relief[k+1],c=relief[k+NX+1],d=relief[k+NX],bits=(a>=level?1:0)|(b>=level?2:0)|(c>=level?4:0)|(d>=level?8:0);if(bits===0||bits===15)continue;
+ const f=(v,w)=>Math.max(0,Math.min(1,(level-v)/(w-v||1e-9)));
+ const x=i*STEP,y=j*STEP;
+ const edge=(u,move)=>{let px,py;switch(u){case 0:px=x+STEP*f(a,b);py=y;break;case 1:px=x+STEP;py=y+STEP*f(b,c);break;case 2:px=x+STEP*f(d,c);py=y+STEP;break;default:px=x;py=y+STEP*f(a,d);}if(move)g.moveTo(px,py);else g.lineTo(px,py);};
+ const seg=(u,v)=>{edge(u,true);edge(v,false);};
+ switch(bits){case 1:case 14:seg(3,0);break;case 2:case 13:seg(0,1);break;case 3:case 12:seg(3,1);break;case 4:case 11:seg(1,2);break;case 6:case 9:seg(0,2);break;case 7:case 8:seg(3,2);break;case 5:case 10:{let high=(a+b+c+d)*.25>=level;if((bits===5&&high)||(bits===10&&!high)){seg(0,1);seg(2,3);}else{seg(3,0);seg(1,2);}break;}}
+ }}
+const wash=document.createElement('canvas');wash.width=NX;wash.height=NY;const wg=wash.getContext('2d'),washPixels=wg.createImageData(NX,NY);
+function drawPlan(t){deform(t);drawKnots();pg.setTransform(1,0,0,1,0,0);pg.clearRect(0,0,plan.width,plan.height);world(pg);
+ // The low-resolution scalar wash is interpolated, not painted as squares.
+ for(let k=0;k<NN;k++){let v=relief[k],n=k*4;washPixels.data[n]=156;washPixels.data[n+1]=139;washPixels.data[n+2]=110;washPixels.data[n+3]=Math.round(255*Math.min(.10,v*.12));}
+ wg.putImageData(washPixels,0,0);pg.imageSmoothingEnabled=true;pg.drawImage(wash,-STEP/2,-STEP/2,PW+STEP,PH+STEP);
+ const levels=[.027,.049,.077,.113,.155,.205,.265,.335,.415,.505,.61,.73,.85];
+ for(let i=0;i<levels.length;i++){contour(pg,levels[i]);let major=i%3===1;
+  if(major){pg.strokeStyle='rgba(153,129,88,.19)';pg.lineWidth=2.8;pg.stroke();}
+  pg.strokeStyle=major?'rgba(198,180,146,.86)':'rgba(172,162,145,.48)';pg.lineWidth=major?.91:.52;pg.stroke();
+ }
+}
+let vw,vh,scale,paused=false;function resize(){const rect=canvas.parentElement.getBoundingClientRect();vw=Math.max(1,rect.width||canvas.clientWidth||300);vh=Math.max(1,rect.height||canvas.clientHeight||280);const d=Math.min(window.devicePixelRatio||1,R>BASE_R?3:2.5,Math.sqrt((R>BASE_R?2800000:2200000)/(vw*vh)));canvas.width=Math.round(vw*d);canvas.height=Math.round(vh*d);ctx.setTransform(canvas.width/vw,0,0,canvas.height/vh,0,0);ctx.imageSmoothingEnabled=true;scale=1.05*Math.min(vw*.95/PW,vh*.85/PH,1.12)+8/PW;}
+addEventListener('resize',resize);if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas.parentElement);resize();
+const sprites=new Map();
+function glow(g,x,y,r,alpha,colour='232,224,198'){
+ let sprite=sprites.get(colour);if(!sprite){sprite=document.createElement('canvas');sprite.width=sprite.height=192;const sg=sprite.getContext('2d'),q=sg.createRadialGradient(96,96,0,96,96,96);q.addColorStop(0,`rgba(${colour},1)`);q.addColorStop(.28,`rgba(${colour},.34)`);q.addColorStop(1,`rgba(${colour},0)`);sg.fillStyle=q;sg.fillRect(0,0,192,192);sprites.set(colour,sprite);}
+ let before=g.globalAlpha;g.globalAlpha=before*Math.max(0,Math.min(1,alpha));g.drawImage(sprite,x-r,y-r,2*r,2*r);g.globalAlpha=before;
+}
+const knotLight=document.createElement('canvas');knotLight.width=NX;knotLight.height=NY;
+const kg=knotLight.getContext('2d'),kp=kg.createImageData(NX,NY);
+function drawKnots(){
+ for(let k=0;k<NN;k++){const n=k*4;kp.data[n]=255;kp.data[n+1]=255;kp.data[n+2]=255;kp.data[n+3]=Math.round(255*Math.min(.30,junction[k]*.48));}
+ kg.putImageData(kp,0,0);
+}
+function expose(dt){if(!dt)return;mem.setTransform(1,0,0,1,0,0);mem.globalCompositeOperation='destination-out';mem.fillStyle=`rgba(0,0,0,${1-Math.exp(-dt/5.5)})`;mem.fillRect(0,0,memory.width,memory.height);mem.globalCompositeOperation='source-over';mem.setTransform(.5,0,0,.5,PAD*.5,PAD*.5);for(const p of particles)glow(mem,p.x,p.y,31,1-Math.exp(-dt*.40),'255,255,255');}
+const optical=document.createElement('canvas');optical.width=96;optical.height=72;
+const opticalCtx=optical.getContext('2d',{willReadFrequently:true});
+let opticalX=0,opticalTarget=0,opticalClock=-1e9;
+function measureOptical(t,immediate=false){
+ if(!immediate&&t-opticalClock<.9)return;
+ opticalClock=t;
+ opticalCtx.drawImage(canvas,0,0,optical.width,optical.height);
+ const px=opticalCtx.getImageData(0,0,optical.width,optical.height).data;
+ let mass=0,moment=0;
+ for(let y=0;y<optical.height;y++)for(let x=0;x<optical.width;x++){
+  const k=(y*optical.width+x)*4,lum=.2126*px[k]+.7152*px[k+1]+.0722*px[k+2];
+  const w=Math.pow(Math.max(0,lum-5),.85);mass+=w;moment+=w*(x+.5);
+ }
+ if(mass>20){const error=(.5-moment/mass/optical.width)*vw;const limit=Math.min(vw*.12,72);opticalTarget=Math.max(-limit,Math.min(limit,opticalX+error));if(immediate)opticalX=opticalTarget;}
+}
+function render(time,blend){ctx.fillStyle='#000';ctx.fillRect(0,0,vw,vh);ctx.save();ctx.translate((vw-PW*scale)/2+opticalX,(vh-PH*scale)/2);ctx.scale(scale,scale);
+ const t=time*.052,lx=CX+Math.cos(t)*62,ly=CY+Math.sin(t)*48,breath=.88+.12*Math.sin(time*.19);
+ const lx2=CX+Math.cos(-t*.63+2.2)*83,ly2=CY+Math.sin(-t*.63+2.2)*59;
+ const lights=particles.map(p=>({p,x:p.x,y:p.y,pulse:.86+.105*Math.sin(time*.51+p.phase)+.035*Math.sin(time*1.07+p.phase*2)}));
+ glow(ctx,CX,CY,220,.028,'150,148,133');glow(ctx,lx,ly,155,.047*breath,'220,192,139');glow(ctx,lx2,ly2,136,.022,'150,185,188');
+ for(const {p,x,y,pulse} of lights)glow(ctx,x,y,p.focus?44:35,.041*pulse,p.temper>.45?'239,215,166':'188,219,224');
+ lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.clearRect(0,0,lit.width,lit.height);world(lg);
+ lg.fillStyle='rgba(255,255,255,.025)';lg.fillRect(-PAD,-PAD,PW+2*PAD,PH+2*PAD);
+ lg.globalAlpha=.48;lg.drawImage(memory,-PAD,-PAD,PW+2*PAD,PH+2*PAD);lg.globalAlpha=1;
+ // A trace of shared history lights the existing contours, never a separate icon or dot.
+ lg.imageSmoothingEnabled=true;lg.drawImage(knotLight,-STEP/2,-STEP/2,PW+STEP,PH+STEP);
+ glow(lg,CX,CY,176,.12,'255,255,255');glow(lg,lx,ly,150,.35*breath,'255,255,255');glow(lg,lx2,ly2,120,.12,'255,255,255');
+ for(const {p,x,y,pulse} of lights){glow(lg,x,y,p.focus?80:69,.79*pulse,'255,255,255');glow(lg,x,y,23,.24*pulse,'255,255,255');}
+ // Encounters are visible as a gentle pulse travelling across the contours,
+ // never as a literal drawn circle or flash.
+ for(const e of echoes){let age=time-e.born;if(age<=0||age>=9)continue;let r=9+age*10,outer=r+23,inner=Math.max(0,r-23),env=Math.sin(Math.PI*age/9)**2*e.strength;
+  let q=lg.createRadialGradient(e.x,e.y,inner,e.x,e.y,outer);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.48,`rgba(255,255,255,${.48*env})`);q.addColorStop(1,'rgba(255,255,255,0)');lg.fillStyle=q;lg.fillRect(e.x-outer,e.y-outer,outer*2,outer*2);
+  glow(ctx,e.x,e.y,45+age*5,.035*env,'231,202,150');
+ }
+ // Cross-fade successive contour snapshots on every display frame.
+ bg.globalCompositeOperation='source-over';bg.clearRect(0,0,blended.width,blended.height);bg.globalAlpha=1-blend;bg.drawImage(oldPlan,0,0);bg.globalCompositeOperation='lighter';bg.globalAlpha=blend;bg.drawImage(plan,0,0);bg.globalAlpha=1;bg.globalCompositeOperation='source-over';
+ lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-in';lg.drawImage(blended,0,0);lg.globalCompositeOperation='source-over';ctx.drawImage(lit,-PAD,-PAD,PW+2*PAD,PH+2*PAD);
+ // Batch trails by age and colour, reducing hundreds of separate drawing calls.
+ if(typeof Path2D==='function'){
+  const dots=Array.from({length:14},()=>new Path2D()),lines=Array.from({length:14},()=>new Path2D());
+  for(const {p,x,y} of lights){const warm=p.temper>.45?1:0;for(const h of p.history){const f=Math.max(0,1-h.age/p.tail)**1.55,i=Math.min(6,Math.floor(f*7))*2+warm,r=.31+f*.29;dots[i].moveTo(h.x+r,h.y);dots[i].arc(h.x,h.y,r,0,TAU);}
+   if(p.history.length){let prev=p.history[0];for(let j=1;j<=p.history.length;j++){const h=j===p.history.length?{x,y,age:0}:p.history[j],f=Math.max(0,1-(prev.age+h.age)*.5/p.tail)**1.55,i=Math.min(6,Math.floor(f*7))*2+warm;lines[i].moveTo(prev.x,prev.y);lines[i].lineTo(h.x,h.y);prev=h;}}
+  }
+  for(let i=0;i<14;i++){const a=(Math.floor(i/2)+.5)/7,warm=i%2;ctx.fillStyle=`rgba(${warm?'236,216,176':'203,226,228'},${a*.39})`;ctx.fill(dots[i]);ctx.strokeStyle=`rgba(225,219,197,${a*.105})`;ctx.lineWidth=.48;ctx.stroke(lines[i]);}
+ }else{
+ for(let band=0;band<7;band++)for(let warm of [false,true]){
+  const a=(band+.5)/7;ctx.beginPath();for(const {p} of lights){if((p.temper>.45)!==warm)continue;for(const h of p.history){let fade=Math.max(0,1-h.age/p.tail)**1.55;if(Math.min(6,Math.floor(fade*7))!==band)continue;let r=.31+fade*.29;ctx.moveTo(h.x+r,h.y);ctx.arc(h.x,h.y,r,0,TAU);}}
+  ctx.fillStyle=`rgba(${warm?'236,216,176':'203,226,228'},${a*.39})`;ctx.fill();
+  ctx.beginPath();for(const {p,x,y} of lights){if((p.temper>.45)!==warm||!p.history.length)continue;let prev=p.history[0];for(let i=1;i<=p.history.length;i++){const h=i===p.history.length?{x,y,age:0}:p.history[i];let fade=Math.max(0,1-(prev.age+h.age)*.5/p.tail)**1.55;if(Math.min(6,Math.floor(fade*7))===band){ctx.moveTo(prev.x,prev.y);ctx.lineTo(h.x,h.y);}prev=h;}}
+  ctx.strokeStyle=`rgba(225,219,197,${a*.105})`;ctx.lineWidth=.48;ctx.stroke();
+ }
+ }
+ for(const {p,x,y,pulse} of lights){let focus=Math.exp(-((x-lx)**2+(y-ly)**2)/(2*100**2));let kin=0;for(const e of echoes){const age=time-e.born;kin+=Math.exp(-((x-e.x)**2+(y-e.y)**2)/850)*Math.exp(-age/1.8)*Math.min(1,age*2);}
+ glow(ctx,x,y,p.focus?19:15,(.198+.045*focus+.055*kin)*pulse,p.temper>.45?'239,215,166':'188,219,224');glow(ctx,x,y,5.8,.25*pulse);ctx.fillStyle=`rgba(249,246,231,${Math.min(1,(.86+.12*focus+.1*kin)*pulse)})`;ctx.beginPath();ctx.arc(x,y,(p.focus?1.25:1.06)*(1+.065*Math.sin(time*.8+p.phase)),0,TAU);ctx.fill();}
+ let v=ctx.createRadialGradient(CX,CY,0,CX,CY,300);for(const [r,a] of [[0,0],[.27,0],[.47,.05],[.64,.22],[.80,.58],[.92,.91],[1,1]])v.addColorStop(r,`rgba(0,0,0,${a})`);ctx.fillStyle=v;ctx.fillRect(-360,-360,PW+720,PH+720);ctx.restore();}
+// Warm up a short piece of actual history, not a pre-drawn map.
+let time=0,fieldClock=0,planClock=0,warm=0;
+// Fixed simulation step, independent of refresh rate; map snapshots at 16 Hz.
+const SIM=1/120,MAP=1/16;let last=0,acc=0,blend=1;
+// A contemplative 120-second text cycle, independent of the generative field.
+const captions=[
+ {start:0,end:12,text:"in Face of Mystery",tone:"gold",kind:"title",subtitle:"an experiment in audiovisual speculative art",author:"Nicola Lettieri"},
+ {start:14,end:25,text:"the unknown surrounds us",tone:"ivory"},
+ {start:27,end:38,text:"we are part of what we seek to understand",tone:"ivory"},
+ {start:40,end:51,text:"our lives unfold within an endless search,",tone:"ivory"},
+ {start:53,end:64,text:"bringing fragments of reality into the light",tone:"ivory"},
+ {start:66,end:77,text:"every discovery opens onto new possibilities",tone:"ivory"},
+ {start:79,end:90,text:"yet the whole remains beyond our grasp",tone:"ivory"},
+ {start:92,end:103,text:"we have always lived",tone:"ivory"},
+ {start:105,end:120,text:"and always will live...",tone:"ivory"}
+];
+const caption=document.getElementById('caption');let captionTime=0,activeCaption=-2,activeOpening=null,firstCaptionCue=false;
+const fade=3.5,cycle=120;
+function showFallback(){captionTime=0;setCaption(captions[0]);caption.style.opacity=".94";}
+function setCaption(c){
+ caption.textContent='';caption.dataset.tone=c?c.tone:'ivory';caption.dataset.kind=c?(c.kind||'line'):'line';
+ if(!c)return;
+  if(c.kind==='title'){
+   const title=document.createElement('span');title.className='title-line';title.textContent=captionTime<cycle?'In Face of Mystery':c.text;caption.appendChild(title);
+   if(captionTime<cycle){
+    const sub=document.createElement('span');sub.className='subtitle';sub.textContent=c.subtitle;caption.appendChild(sub);
+    const role=document.createElement('span');role.className='credit-role';role.textContent='animation and music by';caption.appendChild(role);
+    const author=document.createElement('span');author.className='author';author.textContent=c.author;caption.appendChild(author);
+   }
+  }else caption.textContent=c.text;
+}
+function updateCaption(){
+ const t=captionTime%cycle;
+ if(!firstCaptionCue&&captionTime>=3){firstCaptionCue=true;document.dispatchEvent(new Event('mystery:first-caption'));}
+ const index=captions.findIndex(c=>t>=c.start&&t<c.end);
+ const opening=captionTime<cycle;
+  if(index!==activeCaption||opening!==activeOpening){activeCaption=index;activeOpening=opening;setCaption(index<0?null:captions[index]);}
+ if(index<0){caption.style.opacity=0;return;}
+ const c=captions[index],u=Math.max(0,Math.min(1,(t-c.start)/fade,(c.end-t)/fade));
+ caption.style.opacity=String((c.kind==='title'?.92:.99)*u*u*(3-2*u));
+}
+let qualityWindow=0,qualityFrames=0,slowWindows=0;
+function adaptQuality(elapsed){
+ if(R<=BASE_R||paused||document.hidden||elapsed<=0||elapsed>.25){qualityWindow=qualityFrames=slowWindows=0;return;}
+ qualityWindow+=elapsed;qualityFrames++;
+ if(qualityWindow<5)return;
+ slowWindows=qualityFrames/qualityWindow<42?slowWindows+1:0;qualityWindow=qualityFrames=0;
+ if(slowWindows<2)return;
+ const priorPlan=plan,priorOld=oldPlan;R=BASE_R;
+ plan=buffer();oldPlan=buffer();pg=plan.getContext('2d');
+ pg.drawImage(priorPlan,0,0,plan.width,plan.height);oldPlan.getContext('2d').drawImage(priorOld,0,0,oldPlan.width,oldPlan.height);
+ blended=buffer();bg=blended.getContext('2d');lit=buffer();lg=lit.getContext('2d');resize();
+}
+function frame(now){
+ let elapsed=last?Math.max(0,(now-last)/1000):0,dt=Math.min(elapsed,.10);last=now;
+ if(!paused){captionTime+=Math.min(elapsed,.5);updateCaption();acc+=dt;while(acc>=SIM){time+=SIM;particles.forEach(p=>advance(p,SIM,time));fieldClock+=SIM;planClock+=SIM;acc-=SIM;if(fieldClock>=.05-1e-8){deposit(fieldClock);encounter(time);fieldClock=0;} }
+ expose(dt);
+ if(planClock>=MAP-1e-8){[oldPlan,plan]=[plan,oldPlan];pg=plan.getContext('2d');drawPlan(time);planClock=Math.max(0,planClock-MAP);}
+ blend=Math.min(1,(planClock+acc)/MAP);
+ }
+ try{adaptQuality(elapsed);if(!paused)opticalX+=(opticalTarget-opticalX)*(1-Math.exp(-dt/3.5));render(time,blend);if(!paused)measureOptical(time);requestAnimationFrame(frame);}catch(e){console.error(e);canvas.parentElement.classList.remove("live");document.body.classList.remove("ready");showFallback();}
+}
+function start(){try{const until=performance.now()+8;while(warm<600&&performance.now()<until){let dt=.05;time+=dt;particles.forEach(p=>advance(p,dt,time));if(warm%2===1){deposit(.10);encounter(time);}expose(dt);warm++;}if(warm<600){requestAnimationFrame(start);return;}resize();drawPlan(time);oldPlan.getContext('2d').drawImage(plan,0,0);render(time,1);measureOptical(time,true);render(time,1);canvas.parentElement.classList.add('live');document.body.classList.add('ready');if(!paused)updateCaption();else{setCaption(captions[0]);caption.style.opacity='.94';}requestAnimationFrame(frame);}catch(e){console.error(e);canvas.parentElement.classList.remove('live');document.body.classList.remove('ready');showFallback();}}
+requestAnimationFrame(start);
+const btn=document.getElementById('pause');function toggle(){paused=!paused;btn.textContent=paused?'Resume':'Pause';btn.setAttribute('aria-pressed',String(paused));}btn.onclick=toggle;addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();toggle();}});if(matchMedia('(prefers-reduced-motion: reduce)').matches)toggle();
+})();
+</script><script>
+(()=>{'use strict';
+const a=document.getElementById('music'),b=document.getElementById('sound'),h=document.getElementById('soundhint');
+if(!a.canPlayType('audio/mp4; codecs="mp4a.40.2"')){h.textContent='AAC audio is not supported by this viewer.';return;}
+a.removeAttribute('controls');a.style.display='none';b.hidden=false;
+let attempted=false,revealTimer=0;
+function reveal(){b.classList.add('revealed');clearTimeout(revealTimer);revealTimer=setTimeout(()=>b.classList.remove('revealed'),2600);}
+if(matchMedia('(hover: hover) and (pointer: fine)').matches){document.addEventListener('pointermove',reveal,{passive:true});}
+function sync(){
+ const running=!a.paused;
+ b.classList.toggle('sound-running',running);
+ b.textContent=!running?'Listen':a.muted?'Unmute':'Mute';
+ b.setAttribute('aria-pressed',String(running&&a.muted));
+ b.setAttribute('aria-label',!running?'Listen: enable sound':a.muted?'Unmute music':'Mute music');
+}
+function play(fromCue){
+ h.textContent='';
+ try{
+  const p=a.play();
+  if(p&&p.catch)p.catch(e=>{if(e.name==='NotAllowedError'){b.setAttribute('aria-label','Listen: tap to enable sound');if(!fromCue)h.textContent='Tap Listen to start the music.';}else{h.textContent='Audio could not start. Try Safari or Chrome.';}sync();});
+ }catch(e){h.textContent='Audio could not start. Try Safari or Chrome.';sync();}
+}
+function cue(){if(attempted)return;attempted=true;a.currentTime=0;play(true);}
+document.addEventListener('mystery:first-caption',cue,{once:true});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(cue,3000);
+setTimeout(()=>{if(!document.body.classList.contains("ready"))cue();},9000);
+b.addEventListener('click',()=>{attempted=true;h.textContent='';if(!a.paused){a.muted=!a.muted;sync();return;}a.muted=false;play(false);});
+a.addEventListener('play',()=>{b.removeAttribute('aria-label');sync();});a.addEventListener('pause',sync);a.addEventListener('volumechange',sync);a.addEventListener('error',()=>{h.textContent='Audio is unavailable in this viewer.';sync();});sync();
+})();
+</script><script>
+(()=>{'use strict';
+const b=document.getElementById('about'),p=document.getElementById('about-panel'),c=document.getElementById('about-close'),page=document.querySelector('.page'),pause=document.getElementById('pause');
+let timer=0,closeTimer=0,open=false;
+const fine=matchMedia('(hover: hover) and (pointer: fine)');
+function reveal(){if(!fine.matches)return;b.classList.add('revealed');pause.classList.add('revealed');clearTimeout(timer);timer=setTimeout(()=>{b.classList.remove('revealed');pause.classList.remove('revealed');},2600);}
+if(fine.matches){document.addEventListener('pointermove',reveal,{passive:true});reveal();}
+function show(){if(open)return;clearTimeout(closeTimer);open=true;p.hidden=false;p.scrollTop=0;void p.offsetWidth;p.classList.add('open');b.setAttribute('aria-expanded','true');page.inert=true;c.focus();}
+function hide(){if(!open)return;open=false;p.classList.remove('open');page.inert=false;b.setAttribute('aria-expanded','false');b.focus();reveal();closeTimer=setTimeout(()=>{if(!open)p.hidden=true;},matchMedia('(prefers-reduced-motion: reduce)').matches?0:620);}
+b.addEventListener('click',show);c.addEventListener('click',hide);p.addEventListener('click',e=>{if(e.target===p)hide();});
+document.addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'){e.preventDefault();hide();}else if(e.key==='Tab'){e.preventDefault();c.focus();}});
+})();
+</script></body></html>
