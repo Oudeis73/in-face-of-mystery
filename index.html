@@ -160,24 +160,99 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;opacity:0;
 .caption[data-kind="line"]{font-size:clamp(36px,calc(3.35vw + 4px),52px);line-height:1.15;text-wrap:balance}
 @media(max-width:600px){.caption[data-kind="line"]{font-size:clamp(32px,calc(7.8vw + 4px),44px)}}
 @media(max-height:500px) and (min-width:601px){.caption[data-kind="line"]{font-size:clamp(29px,calc(2.9vw + 4px),42px)}}
+
+/* Desktop artist's note: a spacious editorial layout, leaving mobile untouched. */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+ #about-panel{padding:clamp(28px,4.2vh,58px) clamp(30px,4vw,85px) clamp(24px,4vh,58px)}
+ .about-content{width:min(100%,1560px);height:100%;max-height:100%;padding:0 12px 12px;display:flex;flex-direction:column;margin:0 auto}
+ .about-content .about-label{margin:0 0 7px;font-size:11px}
+ .about-content h2{font-size:clamp(28px,2.4vw,43px);margin:0 0 8px;line-height:1.15}
+ .about-epigraphs{width:100%;max-width:none;min-height:clamp(150px,29vh,310px);display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.55fr);align-items:center;gap:clamp(35px,6vw,105px);margin:0 auto clamp(16px,2.8vh,36px);padding:clamp(12px,2vh,24px) clamp(12px,2.4vw,42px) clamp(20px,3vh,38px);flex-shrink:0;border-bottom:1px solid rgba(185,167,127,.23)}
+ .about-epigraphs blockquote{margin:0;font-size:clamp(24px,min(2.65vw,4.3vh),44px);line-height:1.19;letter-spacing:-.018em;text-wrap:balance;color:#f0e9db}
+ .about-epigraphs blockquote:last-child{margin:0}
+ .about-epigraphs cite{font-size:clamp(11px,1vw,15px);line-height:1.45;margin-top:clamp(12px,2vh,22px);letter-spacing:.015em}
+ .about-essay{column-count:2;column-gap:clamp(32px,4.2vw,80px);column-fill:balance;flex-shrink:0;padding:0 clamp(10px,1.5vw,30px) 8px;text-align:left}
+ .about-content .about-essay p{font-size:clamp(16px,1.38vw,22px);line-height:1.45;margin:0 0 .68em;break-inside:avoid;text-wrap:pretty}
+ #about-close{right:clamp(12px,2.2vw,40px);top:clamp(10px,2.2vh,30px)}
+}
+@media (min-width:900px) and (min-aspect-ratio:5/4) and (max-height:700px){
+ #about-panel{padding-top:22px;padding-bottom:18px}
+ .about-epigraphs{min-height:150px;margin-bottom:20px;padding-top:12px;padding-bottom:20px}
+ .about-epigraphs blockquote{font-size:clamp(23px,2.35vw,36px)}
+ .about-content .about-essay p{font-size:clamp(15px,1.25vw,19px);line-height:1.44;margin-bottom:.65em}
+}
+
+/* Attribution hierarchy, on every screen. */
+.about-epigraphs cite .quote-author{display:block;font-size:clamp(15px,1.5vw,22px);font-weight:500;line-height:1.28;margin-bottom:4px;color:#cbb57a}
+.about-epigraphs cite .quote-source,.about-epigraphs cite .quote-detail{display:block;font-size:clamp(11px,.94vw,14px);line-height:1.4;color:#b9a77f}
+.about-epigraphs cite .quote-detail{font-size:clamp(10px,.85vw,12px);opacity:.85;margin-top:3px}
+
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+ .about-content{max-width:1380px}
+ .about-epigraphs{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(14px,2.4vh,28px);min-height:0;padding:16px 3vw 24px;margin-bottom:24px}
+ .about-epigraphs blockquote{max-width:1100px;width:100%;font-size:clamp(23px,min(2.4vw,3.8vh),40px);line-height:1.19;margin:0;text-wrap:balance}
+ .about-epigraphs cite{margin-top:8px}
+ .about-essay{column-gap:clamp(36px,5vw,80px)}
+ .about-content .about-essay p{font-size:clamp(15px,min(1.3vw,2.15vh),21px);line-height:1.48;margin-bottom:.75em}
+}
+
+
+/* About: a stationary epigraph area and independently scrolling reading area. */
+.about-content h2{font-family:"Baskerville","GFS Baskerville","Goudy Old Style","EB Garamond","Iowan Old Style",Georgia,serif;font-weight:300;letter-spacing:-.014em;color:#cbb57a}
+.about-epigraphs cite{margin-top:5px;font-style:normal}
+.about-epigraphs cite .quote-author{font-size:clamp(17px,1.7vw,24px);margin-bottom:1px;line-height:1.2}
+.about-epigraphs cite .quote-source,.about-epigraphs cite .quote-detail{font-size:clamp(10px,.87vw,12px);line-height:1.35;margin-top:1px}
+.about-content a{color:#cbb57a;text-decoration:none;text-underline-offset:3px}
+.about-content a:hover,.about-content a:focus-visible{text-decoration:underline}
+.about-content a:focus-visible,.about-reading:focus-visible{outline:1px solid #cbb57a;outline-offset:3px}
+.about-reading{min-width:0;text-align:left}
+.about-references{margin:28px 0 8px;padding:17px 0 0;border-top:1px solid rgba(185,167,127,.23);color:#c5bba6}
+.about-references h3{font:400 11px/1.4 "Avenir Next",Avenir,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#cbb57a;margin:0 0 12px}
+.about-content .about-references p{font-size:13px;line-height:1.5;margin:0 0 8px;text-wrap:pretty}
+@media (min-width:900px) and (min-aspect-ratio:5/4) and (min-height:600px){
+ #about-panel{padding:clamp(18px,3vh,36px) clamp(36px,5vw,100px) clamp(18px,3vh,36px)}
+ .about-content{width:min(100%,1400px);height:100%;max-height:100%;padding:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,51%) minmax(0,1fr);gap:0;align-items:stretch}
+ .about-fixed{display:flex;flex-direction:column;justify-content:center;min-height:0;padding:0 20px 16px;border-bottom:1px solid rgba(185,167,127,.23)}
+ .about-content .about-label{margin:0 0 4px;font-size:10px}
+ .about-content h2{font-size:clamp(30px,min(3.35vw,5.1vh),52px);line-height:1.04;margin:0 0 clamp(12px,2vh,22px)}
+ .about-epigraphs{flex:0 1 auto;min-height:0;width:100%;max-width:1160px;gap:clamp(12px,2.4vh,24px);padding:0;margin:0 auto;border:0}
+ .about-epigraphs blockquote{font-size:clamp(22px,min(2.65vw,4.2vh),43px);line-height:1.15;max-width:1100px;width:100%;margin:0;text-wrap:balance}
+ .about-epigraphs cite{margin-top:5px}
+ .about-reading{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#74694e transparent;padding:clamp(20px,3.2vh,36px) clamp(16px,3vw,48px) 25px;scroll-padding-top:12px;min-height:0}
+ .about-essay{column-count:1;width:min(100%,960px);margin:0 auto;padding:0}
+ .about-content .about-essay p{font-size:clamp(17px,1.48vw,23px);line-height:1.56;margin:0 0 .85em;text-wrap:pretty}
+ .about-references{width:min(100%,960px);margin:28px auto 8px}
+ .about-content .about-references p{font-size:14px}
+}
+@media (min-width:900px) and (min-aspect-ratio:5/4) and (max-height:599px){
+ .about-content{display:block;height:auto;overflow-y:auto}
+ .about-essay{column-count:1;max-width:960px;margin:auto}
+ .about-epigraphs{max-width:960px}
+}
+
 </style></head><body><main class="page"><div class="stage"><img alt="Luminous field preview" src="preview.png"><canvas role="img" aria-label="Generative field with moving particles, elastic curves, memory and forgetting"></canvas></div><div class="caption" id="caption" data-kind="title" data-tone="gold"><span class="title-line">In Face of Mystery</span><span class="subtitle">an experiment in audiovisual speculative art</span><span class="credit-role">animation and music by</span><span class="author">Nicola Lettieri</span></div><button id="pause" aria-pressed="false" type="button">Pause</button><button id="sound" hidden type="button" aria-pressed="false">Listen</button><span id="soundhint" role="status"></span><audio id="music" aria-label="In Face of Mystery - musical composition" controls loop preload="metadata" playsinline src="music.m4a"></audio><button id="about" type="button" aria-haspopup="dialog" aria-controls="about-panel" aria-expanded="false">About</button></main>
 <div id="about-panel" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
 <button id="about-close" type="button" aria-label="Close note">&times;</button>
-<div class="about-content" tabindex="0" role="region" aria-label="Artist’s note"><p class="about-label">About</p><h2 id="about-title">In Face of Mystery</h2>
+<div class="about-content" tabindex="0" role="region" aria-label="Artist’s note"><div class="about-fixed"><p class="about-label">About</p><h2 id="about-title">In Face of Mystery</h2>
 <div class="about-epigraphs">
-<blockquote>“In every direction, we are surrounded by the unknown.”<cite>Enrico Fermi, 1947</cite></blockquote>
-<blockquote>“Then reason is an insufficient guide alone for living our lives! [...] Need reason, emotion, intuition, sensation, metaphor, all we have.”<cite>Stuart Kauffman, <i>The End of a Physics Worldview</i>, 2011</cite></blockquote>
-</div>
-<div class="about-essay">
+<blockquote>“In all directions we are surrounded by the unknown.”<cite><span class="quote-author">Enrico Fermi</span><span class="quote-source">Commencement address, Union College, 1947</span><span class="quote-detail">Quoted in <a href="https://www.pubblicazioni.enea.it/le-pubblicazioni-enea/edizioni-enea/anni-fino-al-2005/proceedings-of-the-international-conference-enrico-fermi-and-the-universe-of-physics-2003.html" target="_blank" rel="noopener noreferrer">G. Maltese, <i>Enrico Fermi and the Birth of High-Energy Physics after World War II</i> (2003), p. 234</a></span></cite></blockquote>
+<blockquote>“Then reason is an insufficient guide alone for living our lives! [...] Need reason, emotion, intuition, sensation, metaphor, all we have.”<cite><span class="quote-author">Stuart Kauffman</span><span class="quote-source"><a href="https://necsi.edu/video-of-stuart-kauffman-seminar" target="_blank" rel="noopener noreferrer"><i>The End of a Physics Worldview</i>, MIT, 2011</a></span></cite></blockquote>
+</div></div>
+<div class="about-reading" tabindex="0" role="region" aria-label="Essay and references"><div class="about-essay">
 <p><strong>This object is useless. It is an exercise in play.</strong> It seeks neither to solve a problem nor to demonstrate anything.</p>
 <p><i>In Face of Mystery</i> is a small experiment, a journey without a predetermined destination, born from the convergence of personal inclinations, aesthetic sensibility, scientific interests and intellectual inspirations.</p>
-<p>Among these are Stuart Kauffman's reflections on the creativity of nature and the limits of reason, and Alfonso Montuori's explorations of complexity, creativity and knowledge.</p>
+<p>Among these are <a href="https://doi.org/10.1098/rsfs.2022.0063" target="_blank" rel="noopener noreferrer">Stuart Kauffman</a>'s reflections on the creativity of nature and the limits of reason, and <a href="https://doi.org/10.1016/j.futures.2011.08.008" target="_blank" rel="noopener noreferrer">Alfonso Montuori</a>'s explorations of complexity, creativity and knowledge.</p>
 <p>Faced with a world that generates possibilities we cannot even anticipate, we need to draw on all our resources: reason, imagination, intuition, emotion and metaphor.</p>
 <p>Through the interplay of music, words and generative visuals, this experiment in audiovisual speculative art seeks to metaphorize concepts, to create mental images that may spark new intuitions and thoughts.</p>
 <p>The moving agents evoke the human condition: surrounded by the unknown, they illuminate fragments of their world as they explore it, leaving traces that reshape the terrain and influence future explorations. Like us, they are part of the reality they seek to understand and transform it in the very act of exploring.</p>
 <p>Underlying it is the conviction that aesthetic experience can also be a form of inquiry: a way of exploring ourselves and, through ourselves, the world.</p>
 </div>
-</div></div><script>
+<section class="about-references" aria-labelledby="references-title"><h3 id="references-title">References</h3>
+<p>Kauffman, S. A. &amp; Roli, A. (2023). <a href="https://doi.org/10.1098/rsfs.2022.0063" target="_blank" rel="noopener noreferrer"><i>A third transition in science?</i></a>. Interface Focus, 13, 20220063.</p>
+<p>Montuori, A. (2012). <a href="https://doi.org/10.1016/j.futures.2011.08.008" target="_blank" rel="noopener noreferrer"><i>Creative Inquiry: Confronting the challenges of scholarship in the 21st century</i></a>. Futures, 44(1), 64–70.</p>
+<p>Montuori, A. (2024). <a href="https://doi.org/10.4337/9781035314546.00018" target="_blank" rel="noopener noreferrer"><i>Complexity and creativity</i></a>. In J. Kociatkiewicz &amp; M. Kostera (Eds.), How to Do Social Science that Matters (pp. 124–139). Edward Elgar.</p>
+</section>
+</div></div></div><script>
 (()=>{'use strict';
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
 const PW=560,PH=420,CX=280,CY=210,PAD=35,TAU=Math.PI*2;
@@ -549,9 +624,9 @@ function reveal(){if(touch.matches){revealTouch();return;}if(!fine.matches)retur
 if(fine.matches){document.addEventListener('pointermove',reveal,{passive:true});reveal();}
 if(touch.matches){page.addEventListener('pointerdown',revealTouch,{passive:true});revealTouch();}
 
-function show(){if(open)return;clearTimeout(closeTimer);clearTimeout(touchTimer);page.classList.remove('touch-controls-visible');open=true;p.hidden=false;p.scrollTop=0;p.querySelector(".about-content").scrollTop=0;void p.offsetWidth;p.classList.add('open');b.setAttribute('aria-expanded','true');page.inert=true;c.focus();}
+function show(){if(open)return;clearTimeout(closeTimer);clearTimeout(touchTimer);page.classList.remove('touch-controls-visible');open=true;p.hidden=false;p.scrollTop=0;p.querySelector(".about-content").scrollTop=0;p.querySelector(".about-reading").scrollTop=0;void p.offsetWidth;p.classList.add('open');b.setAttribute('aria-expanded','true');page.inert=true;c.focus();}
 function hide(){if(!open)return;open=false;p.classList.remove('open');page.inert=false;b.setAttribute('aria-expanded','false');if(!touch.matches)b.focus();else c.blur();reveal();closeTimer=setTimeout(()=>{if(!open)p.hidden=true;},matchMedia('(prefers-reduced-motion: reduce)').matches?0:620);}
 b.addEventListener('click',show);c.addEventListener('click',hide);p.addEventListener('click',e=>{if(e.target===p)hide();});
-document.addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'){e.preventDefault();hide();}else if(e.key==='Tab'){e.preventDefault();const note=p.querySelector('.about-content');(document.activeElement===c?note:c).focus();}});
+document.addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'){e.preventDefault();hide();}else if(e.key==='Tab'){e.preventDefault();const items=[...p.querySelectorAll('button:not([disabled]),a[href],[tabindex="0"]')].filter(el=>el.getClientRects().length);const i=items.indexOf(document.activeElement);items[(i+(e.shiftKey?-1:1)+items.length)%items.length].focus();}});
 })();
 </script></body></html>
