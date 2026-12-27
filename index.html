@@ -115,12 +115,35 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;opacity:0;
 #about-close{position:absolute;right:clamp(18px,3.8vw,60px);top:clamp(18px,3.8vw,60px);min-width:44px;min-height:44px;border:0;background:none;color:#cbb57a;font:300 28px "Avenir Next",Avenir,system-ui,sans-serif;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#about-panel,#about,#pause{transition:none}}
 
+
+/* Extended artist's note: independent reading area, with the close control always visible. */
+#about-panel{grid-template-rows:minmax(0,1fr);overflow:hidden;padding:clamp(54px,7vh,90px) clamp(22px,7vw,100px) clamp(20px,5vh,60px)}
+.about-content{width:min(100%,660px);max-height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#74694e transparent;padding:8px clamp(4px,2vw,24px) 20px;}
+.about-epigraphs{margin:0 auto 30px;padding:0 0 20px;border-bottom:1px solid rgba(185,167,127,.23);max-width:530px}
+.about-epigraphs blockquote{margin:0 0 20px;font-style:italic;font-size:clamp(17px,2vw,21px);line-height:1.45;text-wrap:pretty}
+.about-epigraphs blockquote:last-child{margin-bottom:0}
+.about-epigraphs cite{display:block;font:400 11px/1.5 "Avenir Next",Avenir,system-ui,sans-serif;color:#b9a77f;margin-top:8px}
+.about-essay{text-align:left}
+.about-content .about-essay p{font-size:clamp(17px,1.8vw,20px);line-height:1.55}
+.about-essay strong{font-weight:600;color:#f0e9d8}
+
 </style></head><body><main class="page"><div class="stage"><img alt="Luminous field preview" src="preview.png"><canvas role="img" aria-label="Generative field with moving particles, elastic curves, memory and forgetting"></canvas></div><div class="caption" id="caption" data-kind="title" data-tone="gold"><span class="title-line">In Face of Mystery</span><span class="subtitle">an experiment in audiovisual speculative art</span><span class="credit-role">animation and music by</span><span class="author">Nicola Lettieri</span></div><button id="pause" aria-pressed="false" type="button">Pause</button><button id="sound" hidden type="button" aria-pressed="false">Listen</button><span id="soundhint" role="status"></span><audio id="music" aria-label="In Face of Mystery - musical composition" controls loop preload="metadata" playsinline src="music.m4a"></audio><button id="about" type="button" aria-haspopup="dialog" aria-controls="about-panel" aria-expanded="false">About the work</button></main>
 <div id="about-panel" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
 <button id="about-close" type="button" aria-label="Close note">&times;</button>
-<div class="about-content"><p class="about-label">About the work</p><h2 id="about-title">In Face of Mystery</h2>
-<p>An experiment in audiovisual speculative art.</p>
-<p>An aesthetic experience built around the interplay of music, words and generative visuals.</p>
+<div class="about-content" tabindex="0" role="region" aria-label="Artist’s note"><p class="about-label">About the work</p><h2 id="about-title">In Face of Mystery</h2>
+<div class="about-epigraphs">
+<blockquote>“In every direction, we are surrounded by the unknown.”<cite>Enrico Fermi, 1947</cite></blockquote>
+<blockquote>“Then reason is an insufficient guide alone for living our lives! [...] Need reason, emotion, intuition, sensation, metaphor, all we have.”<cite>Stuart Kauffman, <i>The End of a Physics Worldview</i>, 2011</cite></blockquote>
+</div>
+<div class="about-essay">
+<p><strong>This object is useless. It is an exercise in play.</strong> It seeks neither to solve a problem nor to demonstrate anything.</p>
+<p><i>In Face of Mystery</i> is a small experiment, a journey without a predetermined destination, born from the convergence of personal inclinations, aesthetic sensibility, scientific interests and intellectual inspirations.</p>
+<p>Among these are Stuart Kauffman's reflections on the creativity of nature and the limits of reason, and Alfonso Montuori's explorations of complexity, creativity and knowledge.</p>
+<p>Faced with a world that generates possibilities we cannot even anticipate, we need to draw on all our resources: reason, imagination, intuition, emotion and metaphor.</p>
+<p>Through the interplay of music, words and generative visuals, this experiment in audiovisual speculative art seeks to metaphorize concepts, to create mental images that may spark new intuitions and thoughts.</p>
+<p>It evokes the human condition: surrounded by the unknown, striving to illuminate fragments of a reality of which we are ourselves a part.</p>
+<p>Underlying it is the conviction that aesthetic experience can also be a form of inquiry: a way of exploring ourselves and, through ourselves, the world.</p>
+</div>
 </div></div><script>
 (()=>{'use strict';
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
@@ -487,9 +510,9 @@ let timer=0,closeTimer=0,open=false;
 const fine=matchMedia('(hover: hover) and (pointer: fine)');
 function reveal(){if(!fine.matches)return;b.classList.add('revealed');pause.classList.add('revealed');clearTimeout(timer);timer=setTimeout(()=>{b.classList.remove('revealed');pause.classList.remove('revealed');},2600);}
 if(fine.matches){document.addEventListener('pointermove',reveal,{passive:true});reveal();}
-function show(){if(open)return;clearTimeout(closeTimer);open=true;p.hidden=false;p.scrollTop=0;void p.offsetWidth;p.classList.add('open');b.setAttribute('aria-expanded','true');page.inert=true;c.focus();}
+function show(){if(open)return;clearTimeout(closeTimer);open=true;p.hidden=false;p.scrollTop=0;p.querySelector(".about-content").scrollTop=0;void p.offsetWidth;p.classList.add('open');b.setAttribute('aria-expanded','true');page.inert=true;c.focus();}
 function hide(){if(!open)return;open=false;p.classList.remove('open');page.inert=false;b.setAttribute('aria-expanded','false');b.focus();reveal();closeTimer=setTimeout(()=>{if(!open)p.hidden=true;},matchMedia('(prefers-reduced-motion: reduce)').matches?0:620);}
 b.addEventListener('click',show);c.addEventListener('click',hide);p.addEventListener('click',e=>{if(e.target===p)hide();});
-document.addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'){e.preventDefault();hide();}else if(e.key==='Tab'){e.preventDefault();c.focus();}});
+document.addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'){e.preventDefault();hide();}else if(e.key==='Tab'){e.preventDefault();const note=p.querySelector('.about-content');(document.activeElement===c?note:c).focus();}});
 })();
 </script></body></html>
