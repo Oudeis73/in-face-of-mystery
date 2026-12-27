@@ -156,6 +156,10 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;opacity:0;
 #sound{left:calc(50% - var(--control-offset))}
 #pause{left:50%}
 #about{left:calc(50% + var(--control-offset))}
+/* Verses share the opening title's scale, retaining their ivory colour. */
+.caption[data-kind="line"]{font-size:clamp(36px,calc(3.35vw + 4px),52px);line-height:1.15;text-wrap:balance}
+@media(max-width:600px){.caption[data-kind="line"]{font-size:clamp(32px,calc(7.8vw + 4px),44px)}}
+@media(max-height:500px) and (min-width:601px){.caption[data-kind="line"]{font-size:clamp(29px,calc(2.9vw + 4px),42px)}}
 </style></head><body><main class="page"><div class="stage"><img alt="Luminous field preview" src="preview.png"><canvas role="img" aria-label="Generative field with moving particles, elastic curves, memory and forgetting"></canvas></div><div class="caption" id="caption" data-kind="title" data-tone="gold"><span class="title-line">In Face of Mystery</span><span class="subtitle">an experiment in audiovisual speculative art</span><span class="credit-role">animation and music by</span><span class="author">Nicola Lettieri</span></div><button id="pause" aria-pressed="false" type="button">Pause</button><button id="sound" hidden type="button" aria-pressed="false">Listen</button><span id="soundhint" role="status"></span><audio id="music" aria-label="In Face of Mystery - musical composition" controls loop preload="metadata" playsinline src="music.m4a"></audio><button id="about" type="button" aria-haspopup="dialog" aria-controls="about-panel" aria-expanded="false">About</button></main>
 <div id="about-panel" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
 <button id="about-close" type="button" aria-label="Close note">&times;</button>
